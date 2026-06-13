@@ -80,6 +80,62 @@ export async function getProfileByHandle(handle: string): Promise<ProfileWith | 
   });
 }
 
+/**
+ * Fetch a profile for PUBLIC rendering: the DB only returns links that are
+ * currently live (enabled, not archived, inside their scheduling window). This
+ * guarantees a hidden/scheduled/disabled link never leaves the server — not in
+ * the DOM, not buried in the RSC payload, nowhere. The where-clause is the same
+ * predicate as schedule.isLive, pushed down to SQL.
+ */
+export async function getLiveProfileByHandle(
+  handle: string,
+  now: Date = new Date()
+): Promise<ProfileWith | null> {
+  return prisma.profile.findUnique({
+    where: { handle },
+    include: {
+      socials: { orderBy: { position: "asc" } },
+      links: {
+        where: {
+          enabled: true,
+          archived: false,
+          AND: [
+            { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+            { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
+          ],
+        },
+        orderBy: { position: "asc" },
+      },
+    },
+  });
+}
+
+/** Scalar-only profile fields for metadata (no links/socials → nothing extra
+ *  gets pulled into the document head's serialization). */
+export async function getProfileMeta(handle: string) {
+  return prisma.profile.findUnique({
+    where: { handle },
+    select: {
+      handle: true,
+      displayName: true,
+      bio: true,
+      seoTitle: true,
+      seoDescription: true,
+      ogImage: true,
+      themePreset: true,
+      bgType: true,
+      bgColor: true,
+      bgGradient: true,
+      bgImage: true,
+      buttonStyle: true,
+      buttonColor: true,
+      buttonTextColor: true,
+      textColor: true,
+      fontKey: true,
+    },
+  });
+}
+
 /** The default profile that "/" redirects to (falls back to the newest). */
 export async function getDefaultProfile(): Promise<ProfileWith | null> {
   const def = await prisma.profile.findFirst({
