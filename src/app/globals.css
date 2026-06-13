@@ -1,0 +1,323 @@
+@import "tailwindcss";
+@import "./bio.css";
+
+/* ————————————————————————————————————————————————
+   BioStuff dashboard design tokens — "studio console":
+   warm near-white paper / deep ink, a vivid violet accent (the bio-page
+   creativity bleeding into the tool), hairlines, soft cards, mono microtype.
+   The PUBLIC page has its own self-contained look (bio.css); this is only the
+   owner's workspace.
+   ———————————————————————————————————————————————— */
+
+:root {
+  --paper: #f3f1f7;
+  --surface: #fdfcff;
+  --surface-2: #ebe7f3;
+  --ink: #1a1626;
+  --ink-soft: #4a4360;
+  --muted: #837b96;
+  --line: #e0dbeb;
+  --line-strong: #c5bdda;
+  --accent: #6d3bf5;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7defc;
+  --live: #1f9e5a;
+  --live-soft: #d6f0e0;
+  --warn: #c87a12;
+  --warn-soft: #f6e6cd;
+  --danger: #d63a4a;
+  --danger-soft: #f8dde0;
+  --shadow-soft: 0 1px 2px rgba(26, 22, 38, 0.04), 0 8px 24px rgba(26, 22, 38, 0.06);
+  --dot: #ddd6ec;
+}
+
+.dark {
+  --paper: #100d18;
+  --surface: #181423;
+  --surface-2: #211b30;
+  --ink: #ece8f6;
+  --ink-soft: #c2bbd6;
+  --muted: #8c83a3;
+  --line: #2a2338;
+  --line-strong: #3d3450;
+  --accent: #8b5cff;
+  --accent-ink: #16091f;
+  --accent-soft: #2e1f4d;
+  --live: #34d27e;
+  --live-soft: #163021;
+  --warn: #e0a23a;
+  --warn-soft: #352712;
+  --danger: #ff5e6c;
+  --danger-soft: #3a151a;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.4);
+  --dot: #1d1829;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-display: var(--bio-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--bio-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--bio-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* The dashboard chrome paints itself; the public page (.bio-root) overrides
+   the body background entirely, so these only affect /dashboard et al. */
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+body:has(.dash) {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* microtype label — small mono caps */
+.microtype {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* form controls share one voice */
+.field {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+textarea.field {
+  resize: vertical;
+  min-height: 4.5rem;
+  line-height: 1.5;
+}
+.field-mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+.label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+.btn-accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover { background: var(--danger-soft); }
+.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.72rem; border-radius: 8px; }
+.btn-icon {
+  padding: 0.4rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+}
+
+/* chip / pill */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.chip-live { border-color: var(--live); background: var(--live-soft); color: var(--live); }
+.chip-warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+.chip-muted { opacity: 0.7; }
+.chip-accent { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* toggle switch */
+.switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  flex: none;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: var(--muted);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+}
+.switch[data-on="true"] {
+  background: var(--live-soft);
+  border-color: var(--live);
+}
+.switch[data-on="true"]::after {
+  transform: translateX(1rem);
+  background: var(--live);
+}
+
+/* live status dots */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex: none;
+}
+.dot-live { background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); }
+.dot-warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.dot-dead { background: var(--muted); box-shadow: 0 0 0 3px var(--surface-2); }
+
+/* row */
+.row-line { border-bottom: 1px solid var(--line); }
+
+/* staggered reveal */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-d1 { animation-delay: 0.05s; }
+.anim-d2 { animation-delay: 0.1s; }
+.anim-d3 { animation-delay: 0.15s; }
+.anim-d4 { animation-delay: 0.2s; }
+
+/* chart line draw-in */
+@keyframes draw {
+  from { stroke-dashoffset: var(--draw-len, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+.anim-draw {
+  stroke-dasharray: var(--draw-len, 1200);
+  animation: draw 1s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-draw { animation: none; stroke-dasharray: none; }
+}
+
+/* drag-and-drop affordances */
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+  color: var(--muted);
+}
+.drag-handle:active { cursor: grabbing; }
+.dragging { opacity: 0.5; }
+.drop-target { border-top: 2px solid var(--accent); }
+
+/* details/summary chrome */
+details.panel > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+details.panel > summary::-webkit-details-marker { display: none; }
+
+/* skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skel {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 6px;
+}

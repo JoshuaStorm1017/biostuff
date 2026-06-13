@@ -1,0 +1,413 @@
+/* ————————————————————————————————————————————————
+   Public bio page styles. The page IS the product, so this is its own
+   self-contained design — driven entirely by CSS variables the server sets
+   per-profile, so what the editor previews is exactly what ships.
+
+   Every color/shape/font comes from a --bio-* variable set inline on the
+   page root from the resolved theme. No dashboard chrome leaks in here.
+   ———————————————————————————————————————————————— */
+
+.bio-root {
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--bio-text);
+  font-family: var(--bio-font, ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Background lives on a fixed, full-viewport layer behind everything, so it
+   always covers the screen no matter how long the page scrolls (a gradient
+   with background-attachment:fixed otherwise reveals the page background past
+   the fold). */
+.bio-root::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bio-bg);
+  background-size: cover;
+  background-position: center;
+}
+
+/* legibility scrim when the background is a photo */
+.bio-root[data-img="1"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 100%);
+  pointer-events: none;
+}
+
+.bio-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 580px;
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.1rem, 5vw, 1.75rem) 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ——— header ——— */
+.bio-avatar {
+  width: clamp(92px, 26vw, 116px);
+  height: clamp(92px, 26vw, 116px);
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 3px solid var(--bio-avatar-ring, rgba(255, 255, 255, 0.6));
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+  background: var(--bio-surface);
+}
+.bio-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  color: var(--bio-text);
+  letter-spacing: -0.02em;
+}
+
+.bio-name {
+  margin-top: 1.1rem;
+  font-size: clamp(1.4rem, 6vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  line-height: 1.15;
+}
+.bio-bio {
+  margin-top: 0.55rem;
+  font-size: clamp(0.95rem, 3.6vw, 1.02rem);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--bio-text-muted);
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+
+/* ——— social row ——— */
+.bio-socials {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.bio-social {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--bio-text);
+  opacity: 0.85;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background 0.18s ease;
+}
+.bio-social:hover {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.06);
+  background: var(--bio-surface);
+}
+.bio-social svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* ——— blocks column ——— */
+.bio-blocks {
+  margin-top: 1.7rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* link button — shape comes from --bio-btn-radius */
+.bio-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem 1.15rem;
+  border-radius: var(--bio-btn-radius);
+  background: var(--bio-btn-bg);
+  color: var(--bio-btn-text);
+  border: 1.5px solid var(--bio-btn-border);
+  box-shadow: var(--bio-btn-shadow, none);
+  font-weight: 600;
+  font-size: clamp(0.95rem, 3.6vw, 1.02rem);
+  text-align: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background 0.16s ease, filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.bio-link:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: var(--bio-btn-shadow-hover, 0 8px 24px rgba(0, 0, 0, 0.18));
+}
+.bio-link:active {
+  transform: translateY(0) scale(0.99);
+}
+.bio-link-emoji {
+  flex: none;
+  width: 1.6rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  text-align: center;
+}
+.bio-link-thumb {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: calc(var(--bio-btn-radius) * 0.5);
+  object-fit: cover;
+  margin: -0.2rem 0;
+}
+.bio-link-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bio-link-arrow {
+  flex: none;
+  width: 1.6rem;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.bio-link:hover .bio-link-arrow {
+  opacity: 0.6;
+  transform: translateX(0);
+}
+/* balance the row so the centered label stays centered with a leading icon */
+.bio-link[data-lead="1"] .bio-link-label {
+  margin-right: 0;
+}
+
+/* attention animation (opt-in per link) */
+@keyframes bio-pulse {
+  0%, 100% { transform: translateY(0); box-shadow: var(--bio-btn-shadow, 0 0 0 rgba(0, 0, 0, 0)); }
+  50% { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22); }
+}
+.bio-link[data-animate="1"] {
+  animation: bio-pulse 2.4s ease-in-out infinite;
+}
+.bio-link[data-animate="1"]:hover {
+  animation-play-state: paused;
+}
+
+/* ——— layout blocks ——— */
+.bio-header-block {
+  margin-top: 0.7rem;
+  margin-bottom: -0.15rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  text-align: center;
+}
+.bio-text-block {
+  font-size: clamp(0.92rem, 3.4vw, 0.98rem);
+  line-height: 1.55;
+  text-align: center;
+  color: var(--bio-text-muted);
+  text-wrap: pretty;
+  padding: 0 0.25rem;
+}
+
+/* ——— embed block ——— */
+.bio-embed {
+  width: 100%;
+  border-radius: var(--bio-btn-radius);
+  overflow: hidden;
+  background: var(--bio-surface);
+  border: 1.5px solid var(--bio-btn-border);
+}
+.bio-embed-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.6rem 0.85rem 0;
+  opacity: 0.85;
+}
+.bio-embed-frame {
+  position: relative;
+  width: 100%;
+}
+.bio-embed-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ——— email capture block ——— */
+.bio-email {
+  width: 100%;
+  padding: 1.15rem 1.15rem 1.25rem;
+  border-radius: var(--bio-btn-radius);
+  background: var(--bio-surface);
+  border: 1.5px solid var(--bio-btn-border);
+  margin-top: 0.3rem;
+}
+.bio-email-title {
+  font-weight: 700;
+  font-size: 1.02rem;
+  text-align: center;
+}
+.bio-email-prompt {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--bio-text-muted);
+}
+.bio-email-form {
+  margin-top: 0.85rem;
+  display: flex;
+  gap: 0.5rem;
+}
+.bio-email-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: calc(var(--bio-btn-radius) * 0.6);
+  border: 1.5px solid var(--bio-btn-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--bio-text);
+  font-size: 0.95rem;
+  outline: none;
+}
+.bio-email-input::placeholder { color: var(--bio-text-muted); opacity: 0.8; }
+.bio-email-input:focus { border-color: var(--bio-btn-text); }
+.bio-email-btn {
+  flex: none;
+  padding: 0.7rem 1.1rem;
+  border-radius: calc(var(--bio-btn-radius) * 0.6);
+  background: var(--bio-btn-text);
+  color: var(--bio-btn-bg);
+  border: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+.bio-email-btn:hover { filter: brightness(1.08); }
+.bio-email-btn:active { transform: scale(0.97); }
+.bio-email-btn:disabled { opacity: 0.6; cursor: default; }
+.bio-email-msg {
+  margin-top: 0.55rem;
+  font-size: 0.85rem;
+  text-align: center;
+  min-height: 1rem;
+}
+
+/* ——— footer (NOT BioStuff branding — just an optional QR/share affordance) ——— */
+.bio-foot {
+  margin-top: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bio-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--bio-text);
+  opacity: 0.55;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--bio-btn-border);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.16s ease, background 0.16s ease;
+}
+.bio-share:hover { opacity: 0.9; background: var(--bio-surface); }
+.bio-share svg { width: 15px; height: 15px; }
+
+/* staggered reveal on load */
+@keyframes bio-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.bio-rise {
+  animation: bio-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-rise { animation: none; }
+  .bio-link[data-animate="1"] { animation: none; }
+  .bio-root { background-attachment: scroll; }
+}
+
+/* ——— QR modal (share sheet) ——— */
+.bio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: bio-fade 0.18s ease;
+}
+@keyframes bio-fade { from { opacity: 0; } to { opacity: 1; } }
+.bio-modal {
+  background: #fff;
+  color: #111;
+  border-radius: 18px;
+  padding: 1.5rem 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.bio-modal h3 { font-weight: 700; font-size: 1.05rem; }
+.bio-modal-url {
+  font-size: 0.8rem;
+  color: #555;
+  word-break: break-all;
+  margin-top: 0.2rem;
+}
+.bio-modal-qr {
+  margin: 1rem auto;
+  width: 220px;
+  height: 220px;
+}
+.bio-modal-qr svg, .bio-modal-qr img { width: 100%; height: 100%; }
+.bio-modal-actions { display: flex; gap: 0.5rem; }
+.bio-modal-btn {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 1.5px solid #ddd;
+  background: #f6f6f6;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #111;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bio-modal-btn:hover { background: #eee; }
+.bio-modal-btn-primary { background: #111; color: #fff; border-color: #111; }
+.bio-modal-btn-primary:hover { background: #333; }
