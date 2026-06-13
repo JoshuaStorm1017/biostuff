@@ -47,7 +47,7 @@ export function BioPage({
   };
 
   return (
-    <div className="bio-root" data-img={theme.hasImageBg ? "1" : "0"} style={style}>
+    <div className="bio-root" data-fixed-bg="1" data-img={theme.hasImageBg ? "1" : "0"} style={style}>
       <ViewBeacon handle={profile.handle} />
       <div className="bio-shell">
         {/* header */}

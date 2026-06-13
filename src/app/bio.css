@@ -19,13 +19,22 @@
   align-items: center;
   position: relative;
   isolation: isolate;
+  /* default: the background paints the element itself (used by the editor
+     preview, which is clipped inside a phone frame). */
+  background: var(--bio-bg);
+  background-size: cover;
+  background-position: center;
 }
 
-/* Background lives on a fixed, full-viewport layer behind everything, so it
-   always covers the screen no matter how long the page scrolls (a gradient
-   with background-attachment:fixed otherwise reveals the page background past
-   the fold). */
-.bio-root::after {
+/* The real public page opts into a FIXED, full-viewport background layer so a
+   gradient always covers the whole screen no matter how far the page scrolls
+   (background-attachment:fixed otherwise reveals the page bg past the fold).
+   The editor preview deliberately does NOT set this, so its background stays
+   inside the phone frame instead of escaping to the viewport. */
+.bio-root[data-fixed-bg="1"] {
+  background: none;
+}
+.bio-root[data-fixed-bg="1"]::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -38,11 +47,14 @@
 /* legibility scrim when the background is a photo */
 .bio-root[data-img="1"]::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 100%);
   pointer-events: none;
+}
+.bio-root[data-fixed-bg="1"][data-img="1"]::before {
+  position: fixed;
 }
 
 .bio-shell {
