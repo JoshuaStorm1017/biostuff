@@ -1,0 +1,12 @@
+{
+  "name": "biostuff",
+  "description": "BioStuff — free, self-hosted Linktree alternative. Next.js dev server with a SQLite db.",
+  "port": 3107,
+  "url": "http://localhost:3107",
+  "setup": "npm install && npm run setup",
+  "dev": "npm run dev",
+  "build": "npm run build",
+  "test": "npm test",
+  "e2e": "npm run e2e",
+  "notes": "Run `npm run setup` once to create prisma/dev.db and seed a demo profile (handle 'demo') with links + synthetic click history. Dashboard at /. Public page at /demo. e2e harness expects the dev server already running on :3107."
+}

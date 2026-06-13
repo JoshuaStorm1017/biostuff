@@ -1,0 +1,157 @@
+// BioStuff — local-first data model.
+// SQLite file lives at prisma/dev.db — on YOUR machine, nowhere else.
+// Privacy-first analytics by construction: raw IPs are never stored, no cookies.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+/// A bio page. One per brand/project, each with its own handle + theme.
+model Profile {
+  id          String  @id @default(cuid())
+  handle      String  @unique // public slug → /[handle]
+  displayName String  @default("")
+  bio         String  @default("")
+  avatar      String? // /uploads/... path, stored locally
+  isDefault   Boolean @default(false) // the one "/" redirects to
+
+  // Theme — a preset key plus optional custom overrides (all nullable).
+  themePreset    String  @default("midnight")
+  bgType         String  @default("preset") // preset | color | gradient | image
+  bgColor        String? // e.g. #0f172a
+  bgGradient     String? // CSS gradient string
+  bgImage        String? // /uploads/... path
+  buttonStyle    String? // rounded | pill | outline | shadow | square
+  buttonColor    String?
+  buttonTextColor String?
+  textColor      String?
+  fontKey        String? // key into FONTS map
+
+  // SEO / OG
+  seoTitle       String?
+  seoDescription String?
+  ogImage        String? // /uploads/... path
+
+  // Email capture block (optional, off by default)
+  emailCapture       Boolean @default(false)
+  emailCaptureTitle  String  @default("Join my list")
+  emailCapturePrompt String  @default("Get updates straight to your inbox.")
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  links     Link[]
+  socials   Social[]
+  views     PageView[]
+  signups   EmailSignup[]
+
+  @@index([isDefault])
+}
+
+/// A block on a page. Most blocks are links; some are layout (header/divider/text/embed).
+model Link {
+  id        String  @id @default(cuid())
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // block type: link | header | text | embed
+  kind  String @default("link")
+  title String @default("")
+  url   String @default("")
+
+  // presentation
+  emoji     String? // optional leading emoji
+  thumbnail String? // /uploads/... small image
+  animate   Boolean @default(false) // subtle attention animation
+
+  // embed (YouTube / Spotify / Vimeo) — provider derived from url
+  embedProvider String? // youtube | spotify | vimeo
+
+  // state
+  enabled  Boolean @default(true)
+  archived Boolean @default(false) // hidden from page, stats kept
+
+  // scheduling window (optional) — appears/disappears automatically
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  position Float @default(0)
+
+  // denormalized counter for a fast dashboard
+  clickCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  clicks    Click[]
+
+  @@index([profileId, position])
+  @@index([archived])
+}
+
+/// A social icon in the header row.
+model Social {
+  id        String  @id @default(cuid())
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  platform  String // x | instagram | tiktok | youtube | github | linkedin | email | website | ...
+  url       String
+  position  Float   @default(0)
+
+  @@index([profileId, position])
+}
+
+/// One recorded click on a link. Privacy-first: no raw IPs, no cookies.
+model Click {
+  id          String   @id @default(cuid())
+  linkId      String
+  link        Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  ts          DateTime @default(now())
+  referrer    String? // hostname only, never full URLs
+  device      String? // desktop | mobile | tablet | bot | other
+  browser     String?
+  os          String?
+  country     String? // ISO-3166 alpha-2, only when derivable from headers
+  visitorHash String? // salted daily hash of (ip + ua) — raw IP is never stored
+
+  @@index([linkId, ts])
+  @@index([linkId, visitorHash])
+}
+
+/// One recorded view of a public page. Same privacy guarantees as Click.
+model PageView {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  ts          DateTime @default(now())
+  referrer    String?
+  device      String?
+  browser     String?
+  os          String?
+  country     String?
+  visitorHash String?
+
+  @@index([profileId, ts])
+  @@index([profileId, visitorHash])
+}
+
+/// An email captured from the page's signup block. Exportable as CSV.
+model EmailSignup {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([profileId, email])
+  @@index([profileId, createdAt])
+}
+
+/// single-row key/value store: api token, visitor-hash salt.
+model Setting {
+  key   String @id
+  value String
+}
